@@ -1119,16 +1119,21 @@ const sessions = {};
 
 function buildQueue(sec, n) {
   const db=loadSRS(), pool=getPool(sec), now=Date.now();
-  const scored = pool.map(q=>{
+  const overdue=[], newCards=[];
+  pool.forEach(q=>{
     const c=getCard(db,q.id);
-    return {q, overdue:c.due>0&&c.due<=now, isNew:c.seen===0, due:c.due};
+    if(c.due>0&&c.due<=now) overdue.push({q,due:c.due});
+    else if(c.seen===0)     newCards.push(q);
   });
-  scored.sort((a,b)=>{
-    if(a.overdue!==b.overdue) return a.overdue?-1:1;
-    if(a.isNew!==b.isNew)     return a.isNew?-1:1;
-    return a.due-b.due;
-  });
-  return scored.slice(0,n).map(x=>x.q);
+  // Overdue: sorted by most overdue first
+  overdue.sort((a,b)=>a.due-b.due);
+  // New cards: shuffled randomly
+  for(let i=newCards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [newCards[i],newCards[j]]=[newCards[j],newCards[i]];
+  }
+  const result=[...overdue.map(x=>x.q),...newCards];
+  return result.slice(0,n);
 }
 
 // ============================================================
