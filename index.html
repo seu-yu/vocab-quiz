@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Quiz</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #141c2e;
+  --surface: #1e2a3f;
+  --surface2: #243045;
+  --border: rgba(255,255,255,.07);
+  --ink: #f0f4ff;
+  --muted: rgba(200,210,235,.5);
+  --accent: #ff5e62;
+  --accent2: #00d4a0;
+  --accent3: #ffd166;
+  --blue: #4f87ff;
+  --green: #00d4a0;
+  --red: #ff5e62;
+  --shadow: 0 8px 32px rgba(0,0,0,.35);
+  --shadow-card: 0 4px 24px rgba(0,0,0,.4);
+  --radius: 24px;
+  --radius-sm: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* Ambient background blobs */
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px; right: -150px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(79,135,255,.18) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -150px; left: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,212,160,.14) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── HEADER ── */
+.header {
+  width: 100%;
+  padding: 52px 24px 20px;
+  position: relative; z-index: 1;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-icon {
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg, var(--blue), var(--accent));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 4px 16px rgba(79,135,255,.4);
+  flex-shrink: 0;
+}
+.header h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.header p {
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+/* ── TABS ── */
+.tabs {
+  width: 100%;
+  padding: 16px 20px 0;
+  position: relative; z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 4px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .22s;
+  letter-spacing: .01em;
+}
+.tab-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  box-shadow: 0 4px 16px rgba(79,135,255,.35);
+}
+
+/* ── LAYOUT ── */
+.wrap {
+  width: 100%;
+  max-width: 560px;
+  padding: 20px 16px 90px;
+  position: relative; z-index: 1;
+}
+.section { display: none; }
+.section.active { display: block; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── PROGRESS ── */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.progress-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), #7cafff);
+  border-radius: 99px;
+  transition: width .4s cubic-bezier(.22,1,.36,1);
+}
+.progress-label {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  white-space: nowrap;
+}
+
+/* ── SCORE CHIPS ── */
+.score-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.chip {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  text-align: center;
+}
+.chip .n {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-family: 'DM Mono', monospace;
+}
+.chip .l {
+  font-size: .62rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.chip.ok .n { color: var(--green); }
+.chip.ng .n { color: var(--red); }
+.chip.sc .n { color: var(--blue); }
+
+/* ── CARD ── */
+.q-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px 20px;
+  box-shadow: var(--shadow-card);
+  animation: cardIn .3s cubic-bezier(.22,1,.36,1);
+  position: relative;
+  overflow: hidden;
+}
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--accent2));
+  border-radius: 99px 99px 0 0;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* TYPE BADGE */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 14px;
+}
+.badge-pv {
+  background: rgba(79,135,255,.15);
+  color: #7cafff;
+  border: 1px solid rgba(79,135,255,.25);
+}
+.badge-col {
+  background: rgba(255,209,102,.12);
+  color: var(--accent3);
+  border: 1px solid rgba(255,209,102,.22);
+}
+
+/* MEANING BOX */
+.meaning-pre {
+  background: var(--surface2);
+  border: 1.5px solid rgba(79,135,255,.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  font-size: .88rem;
+  line-height: 1.7;
+}
+.meaning-pre .m-def {
+  color: #a8c4ff;
+  font-weight: 600;
+}
+.meaning-loading {
+  color: var(--muted);
+  font-style: italic;
+  font-size: .85rem;
+}
+
+/* QUESTION STEM */
+.q-stem {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 20px;
+  letter-spacing: -.01em;
+  line-height: 1.55;
+}
+.q-stem .verb { color: var(--blue); }
+.q-stem .blank-slot {
+  display: inline-block;
+  border-bottom: 2.5px solid rgba(255,255,255,.3);
+  min-width: 64px;
+  text-align: center;
+  color: transparent;
+  padding: 0 6px;
+  transition: all .25s;
+  vertical-align: bottom;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.q-stem .blank-slot.show-ok { color: var(--green); border-color: var(--green); }
+.q-stem .blank-slot.show-ng { color: var(--red); border-color: var(--red); }
+
+/* OPTIONS */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.opt {
+  padding: 11px 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s;
+  color: var(--ink);
+  letter-spacing: .005em;
+}
+.opt:active:not(:disabled) {
+  transform: scale(.96);
+}
+.opt.correct {
+  background: rgba(0,212,160,.15);
+  border-color: var(--green);
+  color: var(--green);
+}
+.opt.wrong {
+  background: rgba(255,94,98,.12);
+  border-color: var(--red);
+  color: var(--red);
+}
+.opt:disabled { cursor: default; }
+
+/* FEEDBACK */
+.feedback {
+  margin-top: 12px;
+  min-height: 20px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.feedback.ok { color: var(--green); }
+.feedback.ng { color: var(--red); }
+
+/* EXAMPLE */
+.example-box {
+  display: none;
+  margin-top: 12px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: .84rem;
+  line-height: 1.7;
+  color: var(--muted);
+  font-style: italic;
+}
+.example-box strong { color: var(--ink); font-style: normal; }
+.example-box.show { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* SRS PILL */
+.srs-pill {
+  display: none;
+  margin-top: 10px;
+  font-size: .73rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.srs-pill.visible { display: block; }
+
+/* NEXT BUTTON */
+.next-btn {
+  display: none;
+  margin-top: 16px;
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--blue), #7cafff);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .18s, transform .12s;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 18px rgba(79,135,255,.35);
+}
+.next-btn:active { transform: scale(.97); }
+.next-btn.visible { display: block; }
+
+/* LOADING */
+.loading-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.loading-card .spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-card p { color: var(--muted); font-size: .88rem; font-weight: 500; }
+.loading-card .load-count {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* START / FINISH */
+.start-card, .finish-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  box-shadow: var(--shadow-card);
+}
+.start-card h2, .finish-card h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+  letter-spacing: -.02em;
+}
+.start-card p, .finish-card p {
+  font-size: .85rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+/* STAT GRID */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 12px;
+  text-align: center;
+}
+.stat-box .sn {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+}
+.stat-box .sl {
+  font-size: .68rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* SETTINGS */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.setting-row label { font-size: .88rem; font-weight: 600; }
+.setting-row input[type=range] {
+  width: 110px;
+  accent-color: var(--blue);
+}
+.setting-val {
+  font-size: .82rem;
+  color: var(--muted);
+  min-width: 28px;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+}
+
+/* BUTTONS */
+.btn-start {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--blue), #7cafff);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .18s, transform .12s;
+  letter-spacing: -.01em;
+  box-shadow: 0 4px 18px rgba(79,135,255,.35);
+}
+.btn-start:active { transform: scale(.97); opacity: .9; }
+
+.btn-again {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--blue), #7cafff);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: opacity .18s, transform .12s;
+  box-shadow: 0 4px 18px rgba(79,135,255,.3);
+}
+.btn-again:active { transform: scale(.97); opacity: .9; }
+
+.btn-reset {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all .18s;
+}
+.btn-reset:active { border-color: var(--red); color: var(--red); }
+
+/* ── STATS PAGE ── */
+.stats-page { padding-top: 4px; }
+
+.stats-header { margin-bottom: 24px; }
+.stats-date {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.stats-subtitle {
+  font-size: .75rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-top: 3px;
+}
+
+/* Ring */
+.stats-ring-wrap {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 24px;
+}
+.stats-ring {
+  width: 150px;
+  height: 150px;
+  transform: rotate(-90deg);
+}
+.ring-bg {
+  fill: none;
+  stroke: var(--surface2);
+  stroke-width: 10;
+}
+.ring-fg {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 0;
+  stroke-dashoffset: 314;
+  transition: stroke-dashoffset .8s cubic-bezier(.22,1,.36,1), stroke .4s;
+}
+.stats-ring-label {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-pct {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  font-family: 'DM Mono', monospace;
+  color: var(--ink);
+  line-height: 1;
+}
+.ring-sub {
+  font-size: .65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* Stat boxes */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stats-box {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 12px;
+  text-align: center;
+}
+.sb-n {
+  font-size: 2rem;
+  font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  color: var(--ink);
+  line-height: 1;
+}
+.sb-n.green { color: var(--green); }
+.sb-n.red   { color: var(--red); }
+.sb-n.blue  { color: var(--blue); }
+.sb-l {
+  font-size: .65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+/* Category breakdown */
+.stats-breakdown, .stats-history {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+.sb-title {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sb-row:last-child { margin-bottom: 0; }
+.sb-cat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 110px;
+}
+.cat-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cat-dot.blue   { background: var(--blue); }
+.cat-dot.yellow { background: var(--accent3); }
+.cat-name { font-size: .8rem; font-weight: 600; color: var(--ink); }
+.sb-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.sb-bar {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 99px;
+  transition: width .6s cubic-bezier(.22,1,.36,1);
+  width: 0;
+}
+.sb-bar.yellow { background: var(--accent3); }
+.sb-count {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 24px;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+}
+
+/* History chart */
+.history-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+  height: 80px;
+  padding-top: 8px;
+}
+.hist-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  position: relative;
+}
+.hist-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.hist-bar {
+  width: 100%;
+  background: var(--surface2);
+  border-radius: 4px 4px 0 0;
+  min-height: 3px;
+  position: relative;
+  overflow: hidden;
+  transition: height .5s cubic-bezier(.22,1,.36,1);
+}
+.hist-bar-correct {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--blue);
+  border-radius: 4px 4px 0 0;
+  transition: height .5s cubic-bezier(.22,1,.36,1);
+}
+.hist-col.today .hist-bar-correct { background: var(--accent2); }
+.hist-label {
+  font-size: .62rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+.hist-col.today .hist-label { color: var(--accent2); font-weight: 800; }
+.hist-dot {
+  width: 5px; height: 5px;
+  background: var(--accent2);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 0;
+}
+
+/* META TAG for mobile */
+@media (max-width: 480px) {
+  .q-stem { font-size: 1.05rem; }
+  .chip .n { font-size: 1.3rem; }
+  .header { padding: 48px 20px 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-icon">📚</div>
+    <div>
+      <h1>Vocab Quiz</h1>
+      <p>Phrasal Verbs &amp; Collocations · SRS</p>
+    </div>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('pv',this)">Phrasal Verbs</button>
+  <button class="tab-btn" onclick="switchTab('col',this)">Collocations</button>
+  <button class="tab-btn" onclick="switchTab('mix',this)">Mixed</button>
+  <button class="tab-btn" onclick="switchTab('stats',this)">Stats</button>
+</div>
+
+
+<!-- ===== PV ===== -->
+<div class="section active" id="sec-pv">
+  <div class="wrap">
+    <div class="screen active" id="pv-start">
+      <div class="start-card">
+        <h2>Phrasal Verbs</h2>
+        <p id="pv-start-desc">Loading...</p>
+        <div class="stat-grid" id="pv-stats"></div>
+        <div class="setting-row">
+          <label>Questions per session</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="5" max="30" value="10" step="5" id="pv-n"
+              oninput="document.getElementById('pv-nv').textContent=this.value">
+            <span class="setting-val" id="pv-nv">10</span>
+          </div>
+        </div>
+        <button class="btn-start" onclick="beginSession('pv')">▶ Start Session</button>
+      </div>
+    </div>
+    <div class="screen" id="pv-loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <div class="load-count" id="pv-load-count">0 / 0</div>
+        <p>Fetching meanings...</p>
+      </div>
+    </div>
+    <div class="screen" id="pv-study">
+      <div class="progress-row">
+        <div class="progress-wrap"><div class="progress-bar" id="pv-prog"></div></div>
+        <div class="progress-label" id="pv-prog-lbl">0/0</div>
+      </div>
+      <div class="score-row">
+        <div class="chip ok"><div class="n" id="pv-ok">0</div><div class="l">Correct</div></div>
+        <div class="chip ng"><div class="n" id="pv-ng">0</div><div class="l">Wrong</div></div>
+        <div class="chip sc"><div class="n" id="pv-sc">—</div><div class="l">Score</div></div>
+      </div>
+      <div id="pv-card-area"></div>
+    </div>
+    <div class="screen" id="pv-finish">
+      <div class="finish-card">
+        <h2>Session Complete! 🎉</h2>
+        <p id="pv-finish-msg"></p>
+        <div class="stat-grid" id="pv-finish-stats"></div>
+        <button class="btn-again" onclick="beginSession('pv')">▶ Next Session</button>
+        <button class="btn-reset" onclick="resetSRS('pv')">🗑 Reset All Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COL ===== -->
+<div class="section " id="sec-col">
+  <div class="wrap">
+    <div class="screen active" id="col-start">
+      <div class="start-card">
+        <h2>Collocations</h2>
+        <p id="col-start-desc">Loading...</p>
+        <div class="stat-grid" id="col-stats"></div>
+        <div class="setting-row">
+          <label>Questions per session</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="5" max="30" value="10" step="5" id="col-n"
+              oninput="document.getElementById('col-nv').textContent=this.value">
+            <span class="setting-val" id="col-nv">10</span>
+          </div>
+        </div>
+        <button class="btn-start" onclick="beginSession('col')">▶ Start Session</button>
+      </div>
+    </div>
+    <div class="screen" id="col-loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <div class="load-count" id="col-load-count">0 / 0</div>
+        <p>Fetching meanings...</p>
+      </div>
+    </div>
+    <div class="screen" id="col-study">
+      <div class="progress-row">
+        <div class="progress-wrap"><div class="progress-bar" id="col-prog"></div></div>
+        <div class="progress-label" id="col-prog-lbl">0/0</div>
+      </div>
+      <div class="score-row">
+        <div class="chip ok"><div class="n" id="col-ok">0</div><div class="l">Correct</div></div>
+        <div class="chip ng"><div class="n" id="col-ng">0</div><div class="l">Wrong</div></div>
+        <div class="chip sc"><div class="n" id="col-sc">—</div><div class="l">Score</div></div>
+      </div>
+      <div id="col-card-area"></div>
+    </div>
+    <div class="screen" id="col-finish">
+      <div class="finish-card">
+        <h2>Session Complete! 🎉</h2>
+        <p id="col-finish-msg"></p>
+        <div class="stat-grid" id="col-finish-stats"></div>
+        <button class="btn-again" onclick="beginSession('col')">▶ Next Session</button>
+        <button class="btn-reset" onclick="resetSRS('col')">🗑 Reset All Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MIX ===== -->
+<div class="section " id="sec-mix">
+  <div class="wrap">
+    <div class="screen active" id="mix-start">
+      <div class="start-card">
+        <h2>Mixed Challenge</h2>
+        <p id="mix-start-desc">Loading...</p>
+        <div class="stat-grid" id="mix-stats"></div>
+        <div class="setting-row">
+          <label>Questions per session</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="range" min="5" max="30" value="10" step="5" id="mix-n"
+              oninput="document.getElementById('mix-nv').textContent=this.value">
+            <span class="setting-val" id="mix-nv">10</span>
+          </div>
+        </div>
+        <button class="btn-start" onclick="beginSession('mix')">▶ Start Session</button>
+      </div>
+    </div>
+    <div class="screen" id="mix-loading">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <div class="load-count" id="mix-load-count">0 / 0</div>
+        <p>Fetching meanings...</p>
+      </div>
+    </div>
+    <div class="screen" id="mix-study">
+      <div class="progress-row">
+        <div class="progress-wrap"><div class="progress-bar" id="mix-prog"></div></div>
+        <div class="progress-label" id="mix-prog-lbl">0/0</div>
+      </div>
+      <div class="score-row">
+        <div class="chip ok"><div class="n" id="mix-ok">0</div><div class="l">Correct</div></div>
+        <div class="chip ng"><div class="n" id="mix-ng">0</div><div class="l">Wrong</div></div>
+        <div class="chip sc"><div class="n" id="mix-sc">—</div><div class="l">Score</div></div>
+      </div>
+      <div id="mix-card-area"></div>
+    </div>
+    <div class="screen" id="mix-finish">
+      <div class="finish-card">
+        <h2>Session Complete! 🎉</h2>
+        <p id="mix-finish-msg"></p>
+        <div class="stat-grid" id="mix-finish-stats"></div>
+        <button class="btn-again" onclick="beginSession('mix')">▶ Next Session</button>
+        <button class="btn-reset" onclick="resetSRS('mix')">🗑 Reset All Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STATS ===== -->
+<div class="section" id="sec-stats">
+  <div class="wrap">
+    <div class="stats-page">
+      <div class="stats-header">
+        <div class="stats-date" id="stats-date"></div>
+        <div class="stats-subtitle">Today's Progress</div>
+      </div>
+
+      <div class="stats-ring-wrap">
+        <svg class="stats-ring" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fg" cx="60" cy="60" r="50" id="stats-ring-arc"/>
+        </svg>
+        <div class="stats-ring-label">
+          <div class="ring-pct" id="stats-pct">—</div>
+          <div class="ring-sub">accuracy</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stats-box">
+          <div class="sb-n" id="stats-total">0</div>
+          <div class="sb-l">Answered</div>
+        </div>
+        <div class="stats-box">
+          <div class="sb-n green" id="stats-correct">0</div>
+          <div class="sb-l">Correct</div>
+        </div>
+        <div class="stats-box">
+          <div class="sb-n red" id="stats-wrong">0</div>
+          <div class="sb-l">Wrong</div>
+        </div>
+        <div class="stats-box">
+          <div class="sb-n blue" id="stats-streak">0</div>
+          <div class="sb-l">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="stats-breakdown">
+        <div class="sb-title">By Category</div>
+        <div class="sb-row">
+          <div class="sb-cat">
+            <span class="cat-dot blue"></span>
+            <span class="cat-name">Phrasal Verbs</span>
+          </div>
+          <div class="sb-bar-wrap">
+            <div class="sb-bar" id="stats-bar-pv"></div>
+          </div>
+          <div class="sb-count" id="stats-count-pv">0</div>
+        </div>
+        <div class="sb-row">
+          <div class="sb-cat">
+            <span class="cat-dot yellow"></span>
+            <span class="cat-name">Collocations</span>
+          </div>
+          <div class="sb-bar-wrap">
+            <div class="sb-bar yellow" id="stats-bar-col"></div>
+          </div>
+          <div class="sb-count" id="stats-count-col">0</div>
+        </div>
+      </div>
+
+      <div class="stats-history">
+        <div class="sb-title">Last 7 Days</div>
+        <div class="history-chart" id="stats-history-chart"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const PV_DATA  = [{"verb": "bottom", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "bounce", "particle": "back", "distractors": ["off", "up", "down"]}, {"verb": "bounce", "particle": "off", "distractors": ["back", "up", "down"]}, {"verb": "bowl", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "branch", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "break", "particle": "down", "distractors": ["in", "off", "out"]}, {"verb": "break", "particle": "in", "distractors": ["down", "off", "out"]}, {"verb": "break", "particle": "off", "distractors": ["down", "in", "out"]}, {"verb": "break", "particle": "out", "distractors": ["down", "in", "off"]}, {"verb": "break", "particle": "up", "distractors": ["down", "in", "off"]}, {"verb": "brighten", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "bring", "particle": "about", "distractors": ["along", "around", "back"]}, {"verb": "bring", "particle": "along", "distractors": ["about", "around", "back"]}, {"verb": "bring", "particle": "around", "distractors": ["about", "along", "back"]}, {"verb": "bring", "particle": "back", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "forward", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "in", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "it on", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "out", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "together", "distractors": ["about", "along", "around"]}, {"verb": "bring", "particle": "up", "distractors": ["about", "along", "around"]}, {"verb": "brush", "particle": "aside", "distractors": ["up", "down", "out"]}, {"verb": "buck", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "bucket", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "build", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "build", "particle": "up", "distractors": ["on", "down", "out"]}, {"verb": "bump", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "burn", "particle": "off", "distractors": ["out", "up", "down"]}, {"verb": "burn", "particle": "out", "distractors": ["off", "up", "down"]}, {"verb": "burst", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "burst", "particle": "out", "distractors": ["in", "up", "down"]}, {"verb": "butter", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "button", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "buy", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "buy", "particle": "up", "distractors": ["out", "down", "in"]}, {"verb": "act", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "add", "particle": "on", "distractors": ["together", "up", "down"]}, {"verb": "add", "particle": "together", "distractors": ["on", "up", "down"]}, {"verb": "add", "particle": "up", "distractors": ["on", "together", "down"]}, {"verb": "agree", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "aim", "particle": "at", "distractors": ["up", "down", "out"]}, {"verb": "allow", "particle": "for", "distractors": ["up", "down", "out"]}, {"verb": "allude", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "amount", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "answer", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "apply", "particle": "for", "distractors": ["up", "down", "out"]}, {"verb": "arrive", "particle": "at", "distractors": ["up", "down", "out"]}, {"verb": "ask", "particle": "after", "distractors": ["out", "up", "down"]}, {"verb": "ask", "particle": "out", "distractors": ["after", "up", "down"]}, {"verb": "attribute", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "average", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "back", "particle": "down", "distractors": ["off", "out", "up"]}, {"verb": "back", "particle": "off", "distractors": ["down", "out", "up"]}, {"verb": "back", "particle": "out", "distractors": ["down", "off", "up"]}, {"verb": "back", "particle": "up", "distractors": ["down", "off", "out"]}, {"verb": "bang", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "bank", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "base", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "beat", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "bet", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "blow", "particle": "away", "distractors": ["out", "over", "up"]}, {"verb": "blow", "particle": "out", "distractors": ["away", "over", "up"]}, {"verb": "blow", "particle": "over", "distractors": ["away", "out", "up"]}, {"verb": "blow", "particle": "up", "distractors": ["away", "out", "over"]}, {"verb": "blurt", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "boil", "particle": "down to", "distractors": ["over", "up", "down"]}, {"verb": "boil", "particle": "over", "distractors": ["down to", "up", "down"]}, {"verb": "bombard", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "boot", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "bottle", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "call", "particle": "back", "distractors": ["for", "in", "off"]}, {"verb": "call", "particle": "for", "distractors": ["back", "in", "off"]}, {"verb": "call", "particle": "in", "distractors": ["back", "for", "off"]}, {"verb": "call", "particle": "off", "distractors": ["back", "for", "in"]}, {"verb": "call", "particle": "on", "distractors": ["back", "for", "in"]}, {"verb": "calm", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "care", "particle": "for", "distractors": ["up", "down", "out"]}, {"verb": "carry", "particle": "off", "distractors": ["on", "out", "up"]}, {"verb": "carry", "particle": "on", "distractors": ["off", "out", "up"]}, {"verb": "carry", "particle": "out", "distractors": ["off", "on", "up"]}, {"verb": "cash", "particle": "in on", "distractors": ["up", "down", "out"]}, {"verb": "catch", "particle": "on", "distractors": ["out", "up", "up on"]}, {"verb": "catch", "particle": "out", "distractors": ["on", "up", "up on"]}, {"verb": "catch", "particle": "up", "distractors": ["on", "out", "up on"]}, {"verb": "catch", "particle": "up on", "distractors": ["on", "out", "up"]}, {"verb": "cater", "particle": "for", "distractors": ["up", "down", "out"]}, {"verb": "cave", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "chase", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "check", "particle": "in", "distractors": ["off", "out", "up on"]}, {"verb": "check", "particle": "off", "distractors": ["in", "out", "up on"]}, {"verb": "check", "particle": "out", "distractors": ["in", "off", "up on"]}, {"verb": "check", "particle": "up on", "distractors": ["in", "off", "out"]}, {"verb": "cheer", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "cheer", "particle": "up", "distractors": ["on", "down", "out"]}, {"verb": "chicken", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "chill", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "chip", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "choke", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "chop", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "chop", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "clean", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "clear", "particle": "away", "distractors": ["out", "up", "down"]}, {"verb": "clear", "particle": "out", "distractors": ["away", "up", "down"]}, {"verb": "clear", "particle": "up", "distractors": ["away", "out", "down"]}, {"verb": "click", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "climb", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "climb", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "clock", "particle": "in", "distractors": ["off", "up", "down"]}, {"verb": "clock", "particle": "off", "distractors": ["in", "up", "down"]}, {"verb": "clog", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "close", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "cloud", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "color", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "come", "particle": "about", "distractors": ["across", "along", "apart"]}, {"verb": "come", "particle": "across", "distractors": ["about", "along", "apart"]}, {"verb": "come", "particle": "along", "distractors": ["about", "across", "apart"]}, {"verb": "come", "particle": "apart", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "around", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "back", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "back to", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "down", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "down to", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "down with", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "in", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "into", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "off", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "o it", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "on", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "out", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "out against", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "out with", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "over", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "through", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "to", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "under", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "up", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "up against", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "up to", "distractors": ["about", "across", "along"]}, {"verb": "come", "particle": "up with", "distractors": ["about", "across", "along"]}, {"verb": "compete", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "confide", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "consist", "particle": "of", "distractors": ["up", "down", "out"]}, {"verb": "contend", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "contribute", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "cool", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "cope", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "cordon", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "cotton", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "cough", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "count", "particle": "down", "distractors": ["on", "out", "toward"]}, {"verb": "count", "particle": "on", "distractors": ["down", "out", "toward"]}, {"verb": "count", "particle": "out", "distractors": ["down", "on", "toward"]}, {"verb": "count", "particle": "toward", "distractors": ["down", "on", "out"]}, {"verb": "count", "particle": "up", "distractors": ["down", "on", "out"]}, {"verb": "cover", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "crack", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "crack", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "cram", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "creep", "particle": "up on", "distractors": ["up", "down", "out"]}, {"verb": "crop", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "cross", "particle": "off", "distractors": ["out", "up", "down"]}, {"verb": "cross", "particle": "out", "distractors": ["off", "up", "down"]}, {"verb": "curl", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "cut", "particle": "back", "distractors": ["down", "in", "off"]}, {"verb": "cut", "particle": "down", "distractors": ["back", "in", "off"]}, {"verb": "cut", "particle": "in", "distractors": ["back", "down", "off"]}, {"verb": "cut", "particle": "off", "distractors": ["back", "down", "in"]}, {"verb": "cut", "particle": "out", "distractors": ["back", "down", "in"]}, {"verb": "dash", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "date", "particle": "back to", "distractors": ["up", "down", "out"]}, {"verb": "dawn", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "deal", "particle": "in", "distractors": ["with", "up", "down"]}, {"verb": "deal", "particle": "with", "distractors": ["in", "up", "down"]}, {"verb": "decide", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "dial", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "die", "particle": "away", "distractors": ["down", "out", "up"]}, {"verb": "die", "particle": "down", "distractors": ["away", "out", "up"]}, {"verb": "die", "particle": "out", "distractors": ["away", "down", "up"]}, {"verb": "dig", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "dip", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "disagree", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "dive", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "divide", "particle": "by", "distractors": ["up", "down", "out"]}, {"verb": "divide", "particle": "up", "distractors": ["by", "down", "out"]}, {"verb": "do", "particle": "about", "distractors": ["away with", "over", "up"]}, {"verb": "do", "particle": "away with", "distractors": ["about", "over", "up"]}, {"verb": "do", "particle": "over", "distractors": ["about", "away with", "up"]}, {"verb": "do", "particle": "up", "distractors": ["about", "away with", "over"]}, {"verb": "do", "particle": "without", "distractors": ["about", "away with", "over"]}, {"verb": "double", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "doze", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "drag", "particle": "into", "distractors": ["on", "out", "up"]}, {"verb": "drag", "particle": "on", "distractors": ["into", "out", "up"]}, {"verb": "drag", "particle": "out", "distractors": ["into", "on", "up"]}, {"verb": "draw", "particle": "on", "distractors": ["out", "up", "down"]}, {"verb": "draw", "particle": "out", "distractors": ["on", "up", "down"]}, {"verb": "draw", "particle": "up", "distractors": ["on", "out", "down"]}, {"verb": "dress", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "drift", "particle": "apart", "distractors": ["up", "down", "out"]}, {"verb": "drink", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "drink", "particle": "up", "distractors": ["to", "down", "out"]}, {"verb": "drive", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "drone", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "drop", "particle": "back", "distractors": ["in", "off", "out"]}, {"verb": "drop", "particle": "in", "distractors": ["back", "off", "out"]}, {"verb": "drop", "particle": "off", "distractors": ["back", "in", "out"]}, {"verb": "drop", "particle": "out", "distractors": ["back", "in", "off"]}, {"verb": "drown", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "drum", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "dumb", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "ease", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "eat", "particle": "in", "distractors": ["into", "out", "up"]}, {"verb": "eat", "particle": "into", "distractors": ["in", "out", "up"]}, {"verb": "eat", "particle": "out", "distractors": ["in", "into", "up"]}, {"verb": "eat", "particle": "up", "distractors": ["in", "into", "out"]}, {"verb": "egg", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "email", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "end", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "enter", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "even", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "expand", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "explain", "particle": "away", "distractors": ["up", "down", "out"]}, {"verb": "face", "particle": "up to", "distractors": ["up", "down", "out"]}, {"verb": "factor", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "fade", "particle": "away", "distractors": ["in", "up", "down"]}, {"verb": "fade", "particle": "in", "distractors": ["away", "up", "down"]}, {"verb": "fall", "particle": "apart", "distractors": ["back on", "behind", "down"]}, {"verb": "fall", "particle": "back on", "distractors": ["apart", "behind", "down"]}, {"verb": "fall", "particle": "behind", "distractors": ["apart", "back on", "down"]}, {"verb": "fall", "particle": "down", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "for", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "in", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "off", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "out", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "over", "distractors": ["apart", "back on", "behind"]}, {"verb": "fall", "particle": "through", "distractors": ["apart", "back on", "behind"]}, {"verb": "farm", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "feed", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "feel", "particle": "for", "distractors": ["up to", "up", "down"]}, {"verb": "feel", "particle": "up to", "distractors": ["for", "up", "down"]}, {"verb": "fight", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "figure", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "fill", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "fill", "particle": "up", "distractors": ["in", "down", "out"]}, {"verb": "filter", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "find", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "finish", "particle": "off", "distractors": ["with", "up", "down"]}, {"verb": "finish", "particle": "with", "distractors": ["off", "up", "down"]}, {"verb": "fire", "particle": "away", "distractors": ["up", "down", "out"]}, {"verb": "firm", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "fish", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "fit", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "fizzle", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "flare", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "flick", "particle": "through", "distractors": ["up", "down", "out"]}, {"verb": "flood", "particle": "back", "distractors": ["in", "up", "down"]}, {"verb": "flood", "particle": "in", "distractors": ["back", "up", "down"]}, {"verb": "fly", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "focus", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "fold", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "follow", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "fork", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "freak", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "free", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "freeze", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "freeze", "particle": "up", "distractors": ["over", "down", "out"]}, {"verb": "freshen", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "frown", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "fuss", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "gang", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "gather", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "get", "particle": "across", "distractors": ["ahead", "around", "around to"]}, {"verb": "get", "particle": "ahead", "distractors": ["across", "around", "around to"]}, {"verb": "get", "particle": "around", "distractors": ["across", "ahead", "around to"]}, {"verb": "get", "particle": "around to", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "at", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "away", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "away with", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "back", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "back at", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "back into", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "back to", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "back together", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "behind", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "by", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "down", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "down to", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "in", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "in on", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "into", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "off", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "on", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "on with", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "out", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "out of", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "over", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "over with", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "through", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "to", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "together", "distractors": ["across", "ahead", "around"]}, {"verb": "get", "particle": "up", "distractors": ["across", "ahead", "around"]}, {"verb": "give", "particle": "away", "distractors": ["in", "out", "up"]}, {"verb": "give", "particle": "in", "distractors": ["away", "out", "up"]}, {"verb": "give", "particle": "out", "distractors": ["away", "in", "up"]}, {"verb": "give", "particle": "up", "distractors": ["away", "in", "out"]}, {"verb": "gloss", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "go", "particle": "about", "distractors": ["after", "against", "ahead"]}, {"verb": "go", "particle": "after", "distractors": ["about", "against", "ahead"]}, {"verb": "go", "particle": "against", "distractors": ["about", "after", "ahead"]}, {"verb": "go", "particle": "ahead", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "along", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "along with", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "around", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "away", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "back", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "back on", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "back over", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "back to", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "by", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "down", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "for", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "forward", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "in", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "into", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "off", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "on", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "out", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "over", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "through", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "through with", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "to", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "together", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "toward", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "under", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "up", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "with", "distractors": ["about", "after", "against"]}, {"verb": "go", "particle": "without", "distractors": ["about", "after", "against"]}, {"verb": "goof", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "grow", "particle": "into", "distractors": ["out of", "up", "down"]}, {"verb": "grow", "particle": "out of", "distractors": ["into", "up", "down"]}, {"verb": "grow", "particle": "up", "distractors": ["into", "out of", "down"]}, {"verb": "hack", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "hammer", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "hand", "particle": "in", "distractors": ["out", "over", "up"]}, {"verb": "hand", "particle": "out", "distractors": ["in", "over", "up"]}, {"verb": "hand", "particle": "over", "distractors": ["in", "out", "up"]}, {"verb": "hang", "particle": "on", "distractors": ["out", "over", "up"]}, {"verb": "hang", "particle": "out", "distractors": ["on", "over", "up"]}, {"verb": "hang", "particle": "over", "distractors": ["on", "out", "up"]}, {"verb": "hang", "particle": "up", "distractors": ["on", "out", "over"]}, {"verb": "have", "particle": "against", "distractors": ["off", "over", "up"]}, {"verb": "have", "particle": "off", "distractors": ["against", "over", "up"]}, {"verb": "have", "particle": "over", "distractors": ["against", "off", "up"]}, {"verb": "head", "particle": "for", "distractors": ["off", "up", "down"]}, {"verb": "head", "particle": "off", "distractors": ["for", "up", "down"]}, {"verb": "head", "particle": "up", "distractors": ["for", "off", "down"]}, {"verb": "heal", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "hear", "particle": "about", "distractors": ["from", "out", "up"]}, {"verb": "hear", "particle": "from", "distractors": ["about", "out", "up"]}, {"verb": "hear", "particle": "out", "distractors": ["about", "from", "up"]}, {"verb": "heat", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "hinge", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "hire", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "hit", "particle": "out at", "distractors": ["up", "down", "out"]}, {"verb": "hold", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "hurry", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "hush", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "impact", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "improve", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "invite", "particle": "along", "distractors": ["in", "over", "up"]}, {"verb": "invite", "particle": "in", "distractors": ["along", "over", "up"]}, {"verb": "invite", "particle": "over", "distractors": ["along", "in", "up"]}, {"verb": "iron", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "join", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "jot", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "jump", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "K", "particle": "keep at", "distractors": ["up", "down", "out"]}, {"verb": "keep", "particle": "from", "distractors": ["up", "down", "out"]}, {"verb": "keep", "particle": "up", "distractors": ["from", "down", "out"]}, {"verb": "kick", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "knock", "particle": "down", "distractors": ["out", "over", "up"]}, {"verb": "knock", "particle": "out", "distractors": ["down", "over", "up"]}, {"verb": "knock", "particle": "over", "distractors": ["down", "out", "up"]}, {"verb": "knuckle", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "land", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "lash", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "laugh", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "launch", "particle": "into", "distractors": ["up", "down", "out"]}, {"verb": "lay", "particle": "into", "distractors": ["off", "out", "up"]}, {"verb": "lay", "particle": "off", "distractors": ["into", "out", "up"]}, {"verb": "lay", "particle": "out", "distractors": ["into", "off", "up"]}, {"verb": "laze", "particle": "about", "distractors": ["up", "down", "out"]}, {"verb": "lead", "particle": "to", "distractors": ["up to", "up", "down"]}, {"verb": "lead", "particle": "up to", "distractors": ["to", "up", "down"]}, {"verb": "lean", "particle": "toward", "distractors": ["up", "down", "out"]}, {"verb": "leave", "particle": "behind", "distractors": ["on", "out", "up"]}, {"verb": "leave", "particle": "on", "distractors": ["behind", "out", "up"]}, {"verb": "leave", "particle": "out", "distractors": ["behind", "on", "up"]}, {"verb": "let", "particle": "down", "distractors": ["in", "off", "on"]}, {"verb": "let", "particle": "in", "distractors": ["down", "off", "on"]}, {"verb": "let", "particle": "off", "distractors": ["down", "in", "on"]}, {"verb": "let", "particle": "on", "distractors": ["down", "in", "off"]}, {"verb": "let", "particle": "out", "distractors": ["down", "in", "off"]}, {"verb": "let", "particle": "up", "distractors": ["down", "in", "off"]}, {"verb": "level", "particle": "out", "distractors": ["with", "up", "down"]}, {"verb": "level", "particle": "with", "distractors": ["out", "up", "down"]}, {"verb": "lie", "particle": "ahead", "distractors": ["around", "down", "up"]}, {"verb": "lie", "particle": "around", "distractors": ["ahead", "down", "up"]}, {"verb": "lie", "particle": "down", "distractors": ["ahead", "around", "up"]}, {"verb": "lift", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "light", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "lighten", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "line", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "listen", "particle": "in", "distractors": ["out for", "to", "up"]}, {"verb": "listen", "particle": "out for", "distractors": ["in", "to", "up"]}, {"verb": "listen", "particle": "to", "distractors": ["in", "out for", "up"]}, {"verb": "listen", "particle": "up", "distractors": ["in", "out for", "to"]}, {"verb": "live", "particle": "down", "distractors": ["for", "off", "on"]}, {"verb": "live", "particle": "for", "distractors": ["down", "off", "on"]}, {"verb": "live", "particle": "off", "distractors": ["down", "for", "on"]}, {"verb": "live", "particle": "on", "distractors": ["down", "for", "off"]}, {"verb": "live", "particle": "up to", "distractors": ["down", "for", "off"]}, {"verb": "live", "particle": "with", "distractors": ["down", "for", "off"]}, {"verb": "liven", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "lock", "particle": "away", "distractors": ["in", "out", "up"]}, {"verb": "lock", "particle": "in", "distractors": ["away", "out", "up"]}, {"verb": "lock", "particle": "out", "distractors": ["away", "in", "up"]}, {"verb": "log", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "log", "particle": "out", "distractors": ["in", "up", "down"]}, {"verb": "look", "particle": "after", "distractors": ["ahead", "around", "at"]}, {"verb": "look", "particle": "ahead", "distractors": ["after", "around", "at"]}, {"verb": "look", "particle": "around", "distractors": ["after", "ahead", "at"]}, {"verb": "look", "particle": "at", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "away", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "back", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "down on", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "for", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "forward to", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "into", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "on", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "out", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "out for", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "out over", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "over", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "through", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "up", "distractors": ["after", "ahead", "around"]}, {"verb": "look", "particle": "up to", "distractors": ["after", "ahead", "around"]}, {"verb": "loosen", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "lose", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "major", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "make", "particle": "for", "distractors": ["into", "of", "o with"]}, {"verb": "make", "particle": "into", "distractors": ["for", "of", "o with"]}, {"verb": "make", "particle": "of", "distractors": ["for", "into", "o with"]}, {"verb": "make", "particle": "o with", "distractors": ["for", "into", "of"]}, {"verb": "make", "particle": "out", "distractors": ["for", "into", "of"]}, {"verb": "make", "particle": "up", "distractors": ["for", "into", "of"]}, {"verb": "make", "particle": "up for", "distractors": ["for", "into", "of"]}, {"verb": "mark", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "measure", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "measure", "particle": "up", "distractors": ["out", "down", "in"]}, {"verb": "meet", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "mess", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "mess", "particle": "up", "distractors": ["around", "down", "out"]}, {"verb": "mill", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "miss", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "mist", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "mix", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "mix", "particle": "up", "distractors": ["in", "down", "out"]}, {"verb": "mock", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "mop", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "mount", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "mouth", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "move", "particle": "along", "distractors": ["away", "in", "on"]}, {"verb": "move", "particle": "away", "distractors": ["along", "in", "on"]}, {"verb": "move", "particle": "in", "distractors": ["along", "away", "on"]}, {"verb": "move", "particle": "on", "distractors": ["along", "away", "in"]}, {"verb": "move", "particle": "out", "distractors": ["along", "away", "in"]}, {"verb": "muddle", "particle": "through", "distractors": ["up", "down", "out"]}, {"verb": "mull", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "multiply", "particle": "by", "distractors": ["up", "down", "out"]}, {"verb": "name", "particle": "after", "distractors": ["up", "down", "out"]}, {"verb": "narrow", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "nod", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "not", "particle": "agree with", "distractors": ["stand for", "up", "down"]}, {"verb": "not", "particle": "stand for", "distractors": ["agree with", "up", "down"]}, {"verb": "note", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "object", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "occur", "particle": "to", "distractors": ["up", "down", "out"]}, {"verb": "open", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "opt", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "own", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "pack", "particle": "in", "distractors": ["into", "up", "down"]}, {"verb": "pack", "particle": "into", "distractors": ["in", "up", "down"]}, {"verb": "pack", "particle": "up", "distractors": ["in", "into", "down"]}, {"verb": "pan", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "part", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "pass", "particle": "away", "distractors": ["by", "on", "out"]}, {"verb": "pass", "particle": "by", "distractors": ["away", "on", "out"]}, {"verb": "pass", "particle": "on", "distractors": ["away", "by", "out"]}, {"verb": "pass", "particle": "out", "distractors": ["away", "by", "on"]}, {"verb": "patch", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "pay", "particle": "back", "distractors": ["for", "in", "off"]}, {"verb": "pay", "particle": "for", "distractors": ["back", "in", "off"]}, {"verb": "pay", "particle": "in", "distractors": ["back", "for", "off"]}, {"verb": "pay", "particle": "off", "distractors": ["back", "for", "in"]}, {"verb": "pay", "particle": "up", "distractors": ["back", "for", "in"]}, {"verb": "pencil", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "perk", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "phase", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "phase", "particle": "out", "distractors": ["in", "up", "down"]}, {"verb": "phone", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "pick", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "pick", "particle": "up", "distractors": ["out", "down", "in"]}, {"verb": "pile", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "pin", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "pitch", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "plan", "particle": "ahead", "distractors": ["up", "down", "out"]}, {"verb": "play", "particle": "along", "distractors": ["down", "up", "out"]}, {"verb": "play", "particle": "down", "distractors": ["along", "up", "out"]}, {"verb": "play", "particle": "up", "distractors": ["along", "down", "out"]}, {"verb": "plug", "particle": "away", "distractors": ["in", "up", "down"]}, {"verb": "plug", "particle": "in", "distractors": ["away", "up", "down"]}, {"verb": "point", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "polish", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "pop", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "pore", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "potter", "particle": "about", "distractors": ["up", "down", "out"]}, {"verb": "pour", "particle": "down", "distractors": ["in", "up", "out"]}, {"verb": "pour", "particle": "in", "distractors": ["down", "up", "out"]}, {"verb": "press", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "print", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "profit", "particle": "from", "distractors": ["up", "down", "out"]}, {"verb": "pull", "particle": "in", "distractors": ["off", "out", "over"]}, {"verb": "pull", "particle": "off", "distractors": ["in", "out", "over"]}, {"verb": "pull", "particle": "out", "distractors": ["in", "off", "over"]}, {"verb": "pull", "particle": "over", "distractors": ["in", "off", "out"]}, {"verb": "pull", "particle": "through", "distractors": ["in", "off", "out"]}, {"verb": "pull", "particle": "together", "distractors": ["in", "off", "out"]}, {"verb": "pull", "particle": "up", "distractors": ["in", "off", "out"]}, {"verb": "pull", "particle": "up on", "distractors": ["in", "off", "out"]}, {"verb": "push", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "put", "particle": "across", "distractors": ["away", "back", "behind"]}, {"verb": "put", "particle": "away", "distractors": ["across", "back", "behind"]}, {"verb": "put", "particle": "back", "distractors": ["across", "away", "behind"]}, {"verb": "put", "particle": "behind", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "down", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "down to", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "forward", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "in", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "off", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "on", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "onto", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "out", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "through", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "to", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "together", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "up", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "up to", "distractors": ["across", "away", "back"]}, {"verb": "put", "particle": "up with", "distractors": ["across", "away", "back"]}, {"verb": "ramble", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "rank", "particle": "among", "distractors": ["up", "down", "out"]}, {"verb": "reach", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "read", "particle": "out", "distractors": ["through", "up on", "up"]}, {"verb": "read", "particle": "through", "distractors": ["out", "up on", "up"]}, {"verb": "read", "particle": "up on", "distractors": ["out", "through", "up"]}, {"verb": "reason", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "reflect", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "remind", "particle": "of", "distractors": ["up", "down", "out"]}, {"verb": "result", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "ride", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "rise", "particle": "above", "distractors": ["up", "down", "out"]}, {"verb": "roll", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "roll", "particle": "out", "distractors": ["in", "up", "down"]}, {"verb": "root", "particle": "for", "distractors": ["up", "down", "out"]}, {"verb": "round", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "round", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "rub", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "rule", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "run", "particle": "away", "distractors": ["for", "into", "out"]}, {"verb": "run", "particle": "for", "distractors": ["away", "into", "out"]}, {"verb": "run", "particle": "into", "distractors": ["away", "for", "out"]}, {"verb": "run", "particle": "out", "distractors": ["away", "for", "into"]}, {"verb": "run", "particle": "up", "distractors": ["away", "for", "into"]}, {"verb": "run", "particle": "with", "distractors": ["away", "for", "into"]}, {"verb": "sail", "particle": "through", "distractors": ["up", "down", "out"]}, {"verb": "save", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "scrape", "particle": "by", "distractors": ["up", "down", "out"]}, {"verb": "screw", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "scribble", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "scroll", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "scroll", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "seize", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "sell", "particle": "off", "distractors": ["out", "up", "down"]}, {"verb": "sell", "particle": "out", "distractors": ["off", "up", "down"]}, {"verb": "sell", "particle": "up", "distractors": ["off", "out", "down"]}, {"verb": "send", "particle": "back", "distractors": ["off", "out", "up"]}, {"verb": "send", "particle": "off", "distractors": ["back", "out", "up"]}, {"verb": "send", "particle": "out", "distractors": ["back", "off", "up"]}, {"verb": "serve", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "set", "particle": "about", "distractors": ["apart", "aside", "back"]}, {"verb": "set", "particle": "apart", "distractors": ["about", "aside", "back"]}, {"verb": "set", "particle": "aside", "distractors": ["about", "apart", "back"]}, {"verb": "set", "particle": "back", "distractors": ["about", "apart", "aside"]}, {"verb": "set", "particle": "in", "distractors": ["about", "apart", "aside"]}, {"verb": "set", "particle": "off", "distractors": ["about", "apart", "aside"]}, {"verb": "set", "particle": "on", "distractors": ["about", "apart", "aside"]}, {"verb": "set", "particle": "out", "distractors": ["about", "apart", "aside"]}, {"verb": "set", "particle": "up", "distractors": ["about", "apart", "aside"]}, {"verb": "settle", "particle": "down", "distractors": ["for", "in", "on"]}, {"verb": "settle", "particle": "for", "distractors": ["down", "in", "on"]}, {"verb": "settle", "particle": "in", "distractors": ["down", "for", "on"]}, {"verb": "settle", "particle": "on", "distractors": ["down", "for", "in"]}, {"verb": "settle", "particle": "up", "distractors": ["down", "for", "in"]}, {"verb": "shake", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "share", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "shine", "particle": "through", "distractors": ["up", "down", "out"]}, {"verb": "shoot", "particle": "down", "distractors": ["off", "up", "out"]}, {"verb": "shoot", "particle": "off", "distractors": ["down", "up", "out"]}, {"verb": "shoot", "particle": "up", "distractors": ["down", "off", "out"]}, {"verb": "shop", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "show", "particle": "around", "distractors": ["off", "out", "up"]}, {"verb": "show", "particle": "off", "distractors": ["around", "out", "up"]}, {"verb": "show", "particle": "out", "distractors": ["around", "off", "up"]}, {"verb": "shrug", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "shut", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "shut", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "side", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "sign", "particle": "o on", "distractors": ["up", "down", "out"]}, {"verb": "sign", "particle": "up", "distractors": ["o on", "down", "out"]}, {"verb": "sink", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "sit", "particle": "around", "distractors": ["down", "up", "out"]}, {"verb": "sit", "particle": "down", "distractors": ["around", "up", "out"]}, {"verb": "size", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "slack", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "sleep", "particle": "in", "distractors": ["off", "on", "over"]}, {"verb": "sleep", "particle": "off", "distractors": ["in", "on", "over"]}, {"verb": "sleep", "particle": "on", "distractors": ["in", "off", "over"]}, {"verb": "sleep", "particle": "over", "distractors": ["in", "off", "on"]}, {"verb": "sleep", "particle": "through", "distractors": ["in", "off", "on"]}, {"verb": "slip", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "slip", "particle": "up", "distractors": ["out", "down", "in"]}, {"verb": "slog", "particle": "away", "distractors": ["up", "down", "out"]}, {"verb": "slow", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "smash", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "smell", "particle": "of", "distractors": ["up", "down", "out"]}, {"verb": "smooth", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "snap", "particle": "out of", "distractors": ["up", "down", "out"]}, {"verb": "snap", "particle": "up", "distractors": ["out of", "down", "out"]}, {"verb": "sni", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "snoop", "particle": "around", "distractors": ["up", "down", "out"]}, {"verb": "soak", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "soldier", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "sort", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "speak", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "speak", "particle": "up", "distractors": ["out", "down", "in"]}, {"verb": "speed", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "spell", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "spill", "particle": "out", "distractors": ["over", "up", "down"]}, {"verb": "spill", "particle": "over", "distractors": ["out", "up", "down"]}, {"verb": "splash", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "spring", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "spur", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "spy", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "stack", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "stamp", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "stand", "particle": "by", "distractors": ["down", "for", "up"]}, {"verb": "stand", "particle": "down", "distractors": ["by", "for", "up"]}, {"verb": "stand", "particle": "for", "distractors": ["by", "down", "up"]}, {"verb": "stand", "particle": "up", "distractors": ["by", "down", "for"]}, {"verb": "stand", "particle": "up to", "distractors": ["by", "down", "for"]}, {"verb": "start", "particle": "off", "distractors": ["out", "over", "up"]}, {"verb": "start", "particle": "out", "distractors": ["off", "over", "up"]}, {"verb": "start", "particle": "over", "distractors": ["off", "out", "up"]}, {"verb": "start", "particle": "up", "distractors": ["off", "out", "over"]}, {"verb": "stay", "particle": "in", "distractors": ["out", "out of", "over"]}, {"verb": "stay", "particle": "out", "distractors": ["in", "out of", "over"]}, {"verb": "stay", "particle": "out of", "distractors": ["in", "out", "over"]}, {"verb": "stay", "particle": "over", "distractors": ["in", "out", "out of"]}, {"verb": "stay", "particle": "up", "distractors": ["in", "out", "out of"]}, {"verb": "stick", "particle": "around", "distractors": ["at", "by", "together"]}, {"verb": "stick", "particle": "at", "distractors": ["around", "by", "together"]}, {"verb": "stick", "particle": "by", "distractors": ["around", "at", "together"]}, {"verb": "stick", "particle": "together", "distractors": ["around", "at", "by"]}, {"verb": "stick", "particle": "up for", "distractors": ["around", "at", "by"]}, {"verb": "stick", "particle": "with", "distractors": ["around", "at", "by"]}, {"verb": "stink", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "stir", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "stock", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "stop", "particle": "off", "distractors": ["over", "up", "down"]}, {"verb": "stop", "particle": "over", "distractors": ["off", "up", "down"]}, {"verb": "storm", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "stretch", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "strike", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "string", "particle": "along", "distractors": ["up", "down", "out"]}, {"verb": "stumble", "particle": "upon", "distractors": ["up", "down", "out"]}, {"verb": "sum", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "suss", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "sweep", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "swell", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "swing", "particle": "by", "distractors": ["up", "down", "out"]}, {"verb": "swot", "particle": "up on", "distractors": ["up", "down", "out"]}, {"verb": "tag", "particle": "along", "distractors": ["up", "down", "out"]}, {"verb": "tail", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "take", "particle": "aback", "distractors": ["after", "along", "apart"]}, {"verb": "take", "particle": "after", "distractors": ["aback", "along", "apart"]}, {"verb": "take", "particle": "along", "distractors": ["aback", "after", "apart"]}, {"verb": "take", "particle": "apart", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "aside", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "away", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "back", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "in", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "off", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "on", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "out", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "out on", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "over", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "to", "distractors": ["aback", "after", "along"]}, {"verb": "take", "particle": "up", "distractors": ["aback", "after", "along"]}, {"verb": "talk", "particle": "at", "distractors": ["down to", "into", "out of"]}, {"verb": "talk", "particle": "down to", "distractors": ["at", "into", "out of"]}, {"verb": "talk", "particle": "into", "distractors": ["at", "down to", "out of"]}, {"verb": "talk", "particle": "out of", "distractors": ["at", "down to", "into"]}, {"verb": "talk", "particle": "over", "distractors": ["at", "down to", "into"]}, {"verb": "talk", "particle": "round", "distractors": ["at", "down to", "into"]}, {"verb": "talk", "particle": "through", "distractors": ["at", "down to", "into"]}, {"verb": "taste", "particle": "of", "distractors": ["up", "down", "out"]}, {"verb": "tear", "particle": "apart", "distractors": ["away", "up", "down"]}, {"verb": "tear", "particle": "away", "distractors": ["apart", "up", "down"]}, {"verb": "tear", "particle": "up", "distractors": ["apart", "away", "down"]}, {"verb": "tell", "particle": "apart", "distractors": ["from", "off", "up"]}, {"verb": "tell", "particle": "from", "distractors": ["apart", "off", "up"]}, {"verb": "tell", "particle": "off", "distractors": ["apart", "from", "up"]}, {"verb": "tense", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "text", "particle": "back", "distractors": ["up", "down", "out"]}, {"verb": "think", "particle": "ahead", "distractors": ["back", "of", "over"]}, {"verb": "think", "particle": "back", "distractors": ["ahead", "of", "over"]}, {"verb": "think", "particle": "of", "distractors": ["ahead", "back", "over"]}, {"verb": "think", "particle": "over", "distractors": ["ahead", "back", "of"]}, {"verb": "think", "particle": "through", "distractors": ["ahead", "back", "of"]}, {"verb": "think", "particle": "up", "distractors": ["ahead", "back", "of"]}, {"verb": "thrash", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "throw", "particle": "away", "distractors": ["on", "into", "out"]}, {"verb": "throw", "particle": "on", "distractors": ["away", "into", "out"]}, {"verb": "throw", "particle": "into", "distractors": ["away", "on", "out"]}, {"verb": "throw", "particle": "out", "distractors": ["away", "on", "into"]}, {"verb": "throw", "particle": "together", "distractors": ["away", "on", "into"]}, {"verb": "throw", "particle": "up", "distractors": ["away", "on", "into"]}, {"verb": "tidy", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "tie", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "time", "particle": "out", "distractors": ["up", "down", "in"]}, {"verb": "tip", "particle": "off", "distractors": ["up", "down", "out"]}, {"verb": "tone", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "top", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "touch", "particle": "down", "distractors": ["on", "up", "out"]}, {"verb": "touch", "particle": "on", "distractors": ["down", "up", "out"]}, {"verb": "toughen", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "toy", "particle": "with", "distractors": ["up", "down", "out"]}, {"verb": "track", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "trip", "particle": "over", "distractors": ["up", "down", "out"]}, {"verb": "try", "particle": "on", "distractors": ["out", "up", "down"]}, {"verb": "try", "particle": "out", "distractors": ["on", "up", "down"]}, {"verb": "tune", "particle": "in", "distractors": ["up", "down", "out"]}, {"verb": "turn", "particle": "around", "distractors": ["away", "back", "back into"]}, {"verb": "turn", "particle": "away", "distractors": ["around", "back", "back into"]}, {"verb": "turn", "particle": "back", "distractors": ["around", "away", "back into"]}, {"verb": "turn", "particle": "back into", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "down", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "in", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "into", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "off", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "on", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "onto", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "out", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "over", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "to", "distractors": ["around", "away", "back"]}, {"verb": "turn", "particle": "up", "distractors": ["around", "away", "back"]}, {"verb": "type", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "type", "particle": "out", "distractors": ["in", "up", "down"]}, {"verb": "type", "particle": "up", "distractors": ["in", "out", "down"]}, {"verb": "urge", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "V", "particle": "vote for", "distractors": ["up", "down", "out"]}, {"verb": "vote", "particle": "on", "distractors": ["up", "down", "out"]}, {"verb": "wait", "particle": "around", "distractors": ["for", "up", "down"]}, {"verb": "wait", "particle": "for", "distractors": ["around", "up", "down"]}, {"verb": "wait", "particle": "up", "distractors": ["around", "for", "down"]}, {"verb": "wake", "particle": "up", "distractors": ["up to", "down", "out"]}, {"verb": "wake", "particle": "up to", "distractors": ["up", "down", "out"]}, {"verb": "walk", "particle": "around", "distractors": ["in", "into", "off"]}, {"verb": "walk", "particle": "in", "distractors": ["around", "into", "off"]}, {"verb": "walk", "particle": "into", "distractors": ["around", "in", "off"]}, {"verb": "walk", "particle": "off", "distractors": ["around", "in", "into"]}, {"verb": "walk", "particle": "out", "distractors": ["around", "in", "into"]}, {"verb": "walk", "particle": "over", "distractors": ["around", "in", "into"]}, {"verb": "warm", "particle": "down", "distractors": ["to", "up", "out"]}, {"verb": "warm", "particle": "to", "distractors": ["down", "up", "out"]}, {"verb": "warm", "particle": "up", "distractors": ["down", "to", "out"]}, {"verb": "wash", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "wash", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "watch", "particle": "out", "distractors": ["over", "up", "down"]}, {"verb": "watch", "particle": "over", "distractors": ["out", "up", "down"]}, {"verb": "water", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "wear", "particle": "down", "distractors": ["off", "out", "up"]}, {"verb": "wear", "particle": "off", "distractors": ["down", "out", "up"]}, {"verb": "wear", "particle": "out", "distractors": ["down", "off", "up"]}, {"verb": "weasel", "particle": "out of", "distractors": ["up", "down", "out"]}, {"verb": "weigh", "particle": "in", "distractors": ["on", "up", "down"]}, {"verb": "weigh", "particle": "on", "distractors": ["in", "up", "down"]}, {"verb": "weigh", "particle": "up", "distractors": ["in", "on", "down"]}, {"verb": "well", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "while", "particle": "away", "distractors": ["up", "down", "out"]}, {"verb": "whip", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "win", "particle": "back", "distractors": ["out", "over", "up"]}, {"verb": "win", "particle": "out", "distractors": ["back", "over", "up"]}, {"verb": "win", "particle": "over", "distractors": ["back", "out", "up"]}, {"verb": "wind", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "wind", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "wipe", "particle": "down", "distractors": ["off", "out", "up"]}, {"verb": "wipe", "particle": "off", "distractors": ["down", "out", "up"]}, {"verb": "wipe", "particle": "out", "distractors": ["down", "off", "up"]}, {"verb": "wolf", "particle": "down", "distractors": ["up", "out", "in"]}, {"verb": "work", "particle": "around", "distractors": ["off", "on", "out"]}, {"verb": "work", "particle": "off", "distractors": ["around", "on", "out"]}, {"verb": "work", "particle": "on", "distractors": ["around", "off", "out"]}, {"verb": "work", "particle": "out", "distractors": ["around", "off", "on"]}, {"verb": "work", "particle": "through", "distractors": ["around", "off", "on"]}, {"verb": "work", "particle": "toward", "distractors": ["around", "off", "on"]}, {"verb": "wrap", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "wriggle", "particle": "out of", "distractors": ["up", "down", "out"]}, {"verb": "write", "particle": "back", "distractors": ["down", "in", "off"]}, {"verb": "write", "particle": "down", "distractors": ["back", "in", "off"]}, {"verb": "write", "particle": "in", "distractors": ["back", "down", "off"]}, {"verb": "write", "particle": "off", "distractors": ["back", "down", "in"]}, {"verb": "write", "particle": "out", "distractors": ["back", "down", "in"]}, {"verb": "write", "particle": "up", "distractors": ["back", "down", "in"]}, {"verb": "zip", "particle": "up", "distractors": ["down", "out", "in"]}, {"verb": "zoom", "particle": "in", "distractors": ["out", "up", "down"]}, {"verb": "zoom", "particle": "out", "distractors": ["in", "up", "down"]}];
+const COL_DATA = ["have the ability to", "abrupt end", "absorbed in a book", "absolutely absurd", "drug abuse", "have an accident", "receive critical acclaim", "give an account of", "dull ache", "aches and pains", "acknowledge your sources", "widely acknowledged", "casual acquaintance", "acquire a qualification", "acquired taste", "acrid smoke", "acrimonious divorce", "peace activist", "do activities", "food additives", "exchange addresses", "make an adjustment", "fill someone with admiration", "admire the view", "keen admirer", "adoring fan", "adverse effect", "strongly advise", "have an affair", "affect someone deeply", "deeply affected", "affordable housing", "travel agent", "take someone ages", "wander aimlessly", "achieve your aims", "board an aircraft", "aisle seat", "alight from a bus", "rules allow", "make a slight alteration", "have clothes altered", "achieve your ambition", "draw an analogy", "stride angrily", "cause anxiety", "increasingly anxious", "poles apart", "apologise profusely", "appear in court", "adopt an approach", "do archery", "ardent fan", "problem arises", "distinctive aroma", "throw money around", "arouse feelings", "arrange a meeting", "develop arthritis", "rap artist", "deeply ashamed", "ask someone a favour", "keep asking", "continuous assessment", "make an assumption", "go astray", "do athletics", "open an attachment", "attend a lecture", "auburn hair", "be diagnosed with autism", "download an audiobook", "avert war", "win an award", "fully aware", "create awareness", "away match", "pretty awful", "axe jobs", "babbling stream", "confirmed bachelor", "suffer from backache", "play badminton", "balanced diet", "go bald", "river bursts its banks", "go bankrupt", "lively bar", "play baseball", "basement flat", "run a bath", "beam of light", "narrowly beaten", "beautifully written", "change the beds", "bedtime reading", "absolute beginner", "universe begins", "set of beliefs", "great believer in", "beneficial effect", "generous benefits", "put in a bid", "play billiards", "birds sing", "birth rate", "biting wind", "mind goes blank", "music blasts out from", "bleak landscape", "give your blessing", "go blind", "block the view", "blood relative", "blot out a memory", "wind blows", "blow down fences", "pale blue", "boat trip", "fully booked", "economy booms", "go bowling", "play bowls", "bread goes hard", "news breaks", "story breaks", "talks break down", "break into a house", "war breaks out", "at breakneck speed", "make a breakthrough", "breathe deeply", "breathtaking scenery", "breed crime", "brief chat", "briefly summarise", "bring on a substitute", "bring out the best", "walk briskly", "broadly support", "travel brochure", "broken home", "brutally honest", "budget accommodation", "balance the budget", "destroy buildings", "bullet points", "spate of burglaries", "burning desire", "bushy eyebrows", "businesses are going under", "field telephone calls", "cameo role", "launch a campaign", "camping trip", "candle flickers", "raise capital", "take captive", "play cards", "care deeply", "take care of", "tread carefully", "ginger cat", "catchy tune", "fall into a category", "raise cattle", "pick your way cautiously", "cease trading", "call a ceasefire", "cement a friendship", "make changes", "cause chaos", "charge a phone", "take charge of", "deny charges", "charter flight", "play chess", "catch a chill", "chilly corridor", "convert to Christianity", "chubby cheeks", "do circuit training", "claims are unfounded", "class is held", "clean forget", "clicking sound", "climate change", "climb the career ladder", "go climbing", "work closely with", "break in the clouds", "fashionable club", "give someone a clue", "coarsely chopped", "cobbled street", "bitter coffee", "bring about the collapse", "colours clash", "fog comes down", "mist comes down", "news comes in", "come in for criticism", "book comes out", "film comes out", "comfortable suburbs", "make a comment", "make comments", "make a commitment", "deeply committed", "common criminal", "within commuting distance", "major companies", "make a comparison", "continual complaining", "pay a compliment", "comply with the regulations", "compose a piece", "compulsive reading", "cause concern", "deeply concerned", "concise summary", "lead someone to conclude", "close a conference", "supremely confident", "stride confidently", "warmly congratulate", "offer your congratulations", "connecting flight", "consider the options", "take into consideration", "considered opinion", "constructive criticism", "run contrary to", "sharp contrast", "convicted criminal", "conviction for robbery", "argue convincingly", "copy and paste", "core message", "turn a corner", "bear the cost", "cosy study", "counter criticism", "happy couple", "crack a joke", "crack down", "crackling sound", "cramped room", "computer crashes", "slow to a crawl", "go crazy", "creamy texture", "play cricket", "crisp snow", "grow crops", "crowning achievement", "crushed garlic", "unit of currency", "go cycling", "cyclists dismount", "smell danger", "expression darkens", "face darkens", "play darts", "from dawn till dusk", "dark days", "spend days", "dazzling production", "go deaf", "book deals with", "film deals with", "dear little", "heated debate", "debt repayment", "debut album", "decent meal", "snap decisions", "decisive battle", "dedicated fan", "deep hatred", "narrowly defeated", "delicate subject", "demanding job", "make demands on", "spark off demonstrations", "deplete the ozone layer", "richly deserved", "desperate need", "go into great detail", "weather deteriorates", "act as a deterrent", "news develops", "developing country", "develop diabetes", "wind dies down", "agree to differ", "different walks of life", "face a difficult choice", "dilapidated building", "direct result", "challenge someone directly", "fundamental disagreement", "bitterly disappointed", "bitterly disappointing", "disclaim responsibility", "dishevelled hair", "dismal failure", "dismiss criticism", "dispose of items", "distinctly remember", "disturb the ecological balance", "opinions are divided", "get divorced", "change doctors", "leak a document", "domestic flight", "dominate the landscape", "play dominoes", "donate money to", "doomed to failure", "cast doubt on", "have doubts", "bring about the downfall", "draughty hall", "pretty dreadful", "droopy moustache", "fail a drugs test", "baby is due", "dumpy woman", "dying of hunger", "dysfunctional family", "reader app", "earliest memory", "healthy eating", "highly educated", "eerie silence", "special effects", "elderly person", "win an election", "unit of electricity", "acutely embarrassing", "surge of emotion", "lay emphasis on", "life feels empty", "walking encyclopaedia", "film ends", "holiday ended", "journey ended", "meal ended", "trip ended", "have a happy ending", "enforce the law", "powerful engine", "engrossed in a book", "enhance your performance", "lead an enquiry", "enrol on a course", "great deal of enthusiasm", "entirely agree", "university entry", "eradicate poverty", "escape poverty", "establish a connection", "evaluate critically", "even number", "turn of events", "try every possible way", "perfect example", "excellent grasp of", "excessive noise", "excruciating pain", "make an excuse", "do exercises", "exhaust fumes", "controversy exists", "hasty exit", "company expands", "expecting a baby", "lead an expedition", "ridiculously expensive", "do an experiment", "sexual exploitation", "extended family", "become extinct", "colour fades", "crop fails", "faint glow", "rate falls", "falling profits", "faltering steps", "familiar landscape", "devastating famine", "become famous", "fasten your seatbelt", "album features", "give feedback", "show your feelings", "female lead", "past few weeks", "open fields", "fiery temper", "fierce fighting", "crime figures", "filled with horror", "final draft", "finely chopped", "sticky fingers", "within firing range", "fish stocks", "go fishing", "keep fit", "follow a fitness programme", "violence flares up", "float the company", "battle against floods", "floods hit", "play flops", "conversation flows", "huge following", "lose your footing", "strictly forbidden", "law forbids", "gale force winds", "peacekeeping forces", "dense forest", "form a friendship", "make a small fortune", "fossil fuels", "foul your opponent", "fragrant perfume", "taste freedom", "freezing cold", "make friends", "mutual friends", "frown of disapproval", "fruit goes soft", "enjoy the fruits of", "fulfilling job", "have fun", "disagree fundamentally", "fully furnished", "antique furniture", "further education", "play computer games", "play games", "overlook the garden", "greenhouse gases", "give a gasp", "portly gentleman", "place gently", "genuine liking", "weather gets worse", "get on a plane", "be given the chance", "give off a smell", "give up hope", "quick glance", "glare of the sun", "catch a glimpse of", "glittering career", "global economy", "blaze of glory", "glossy hair", "GM food", "alarm goes off", "army goes into action", "colour goes well with", "milk goes sour", "time goes by", "price goes down", "price goes up", "score a goal", "achieve your goals", "play golf", "gourmet meal", "increase gradually", "granny flat", "grant custody to", "greatest regard", "give a groan", "immaculately groomed", "groundbreaking research", "company grows", "friendship grows", "rapid growth", "bear a grudge", "guarantee success", "widening gulf", "do gymnastics", "greasy hands", "prepare handouts", "happily married", "lasting happiness", "attitude hardens", "voice hardens", "hardened criminal", "do harm", "wear a hat", "haunting melody", "cause havoc", "head injuries", "splitting headache", "hit the headlines", "make headlines", "rush headlong into", "acute hearing", "heartily approve", "hearty breakfast", "sensitive to heat", "rain heavily", "high heels", "musical heritage", "slight hesitation", "higher education", "highest regard", "go hill walking", "hints and tips", "broad hips", "earthquake hits", "keep hitting", "outbreak hits", "weather hits", "play hockey", "future holds", "world record holder", "become homeless", "feel homesick", "horrors of war", "take hostage", "scorching hot", "machine hums", "ice melts", "exchange ideas", "ideas flow", "pop idol", "plead ignorance", "clear illustration", "have a vivid imagination", "clearly imply", "attach importance to", "imposing building", "make improvements", "weather improves", "incessant roar", "minor incident", "steady income", "price increases", "incurable illness", "indirect result", "industrial zone", "inflict pain", "strongly influence", "keep someone informed", "injured people", "inner city", "instant dislike", "rob an institution", "give someone instructions", "tune an instrument", "highly intelligent", "intensely painful", "interested party", "keep interrupting", "constant interruptions", "introduce a law", "trust your intuition", "carry out an investigation", "refuse an invitation", "emotional involvement", "do the ironing", "irrefutable proof", "touch on issues", "item of news", "trousers match a jacket", "desperately jealous", "antique jewellery", "change jobs", "create jobs", "join the army", "join in a conversation", "high jump", "junk food", "justly deserve", "juvenile crime", "go to karate", "kill time", "child labour", "fast lane", "speak a language", "lanky youth", "use a laptop", "career lasts", "the latest news", "news leaks out", "learn the hard way", "hard legal battle", "lend support to", "unit of length", "lengthy discussion", "lessen pain", "let someone down badly", "be diagnosed with leukaemia", "rising sea levels", "lie in ruins", "tell a lie", "opportunity of a lifetime", "fog lifts", "mist lifts", "face lights up", "atmosphere lightens", "mood lightens", "lightning strikes", "below the poverty line", "lined with shops", "click on a link", "make a list", "listen carefully", "easy listening", "strewn with litter", "load a lorry", "looks like rain", "job losses", "grow louder", "lovely complexion", "loving family", "fiercely loyal", "wish someone luck", "lucrative job", "lull in the conversation", "quick lunch", "luxury hotel", "go mad", "madly in love", "contract malaria", "male lead", "unhurried manner", "large scale map", "margins of society", "gain good marks", "massive hit", "matter of opinion", "unit of measurement", "win a medal", "meet requirements", "snow melts", "memories come flooding back", "memories fade", "stir up memories", "set menu", "company merges", "economic migrant", "mindless vandalism", "minimise the impact", "take the minutes", "fail miserably", "miss the point", "missing teenager", "carry a mobile phone", "make modifications", "spend a month", "ancient monument", "take out a mortgage", "in slow motion", "mountains tower", "rocky mountains", "mounting anger", "deeply moved", "rapid movement", "much prefer", "muffled sound", "negative effect", "negotiate a peace agreement", "lose your nerve", "flick through a newspaper", "nice little", "have a nightmare", "have no option", "nominate for an Oscar", "pang of nostalgia", "make a note", "keep a notebook", "hand in your notice", "nourishing meal", "noxious fumes", "nuclear family", "go numb", "obey the law", "make an observation", "observe the law", "odd number", "body odour", "young offender", "oily skin", "grow older", "online resources", "only child", "openly accuse", "have strong opinions", "create opportunities", "strongly opposed", "produce the opposite effect", "run up against opposition", "weigh up the options", "conduct an orchestra", "restore order", "organic food", "put others first", "outgoing personality", "outline plans", "outspoken critic", "outstanding performance", "outward journey", "oval face", "receive a standing ovation", "overnight journey", "overpriced restaurant", "panoramic view", "draw parallels", "single parent", "play a part", "particular liking", "go into partnership with", "time passes", "passionate love", "valid passport", "pat on the back", "follow a path", "lose your patience", "patter of rain", "prompt payment", "peaceful countryside", "perishable food", "rules permit", "achieve a personal best", "petty crime", "take photos", "make photocopies", "wind picks up", "piercing cry", "pinpoint of light", "pitch dark", "change places", "commit plagiarism", "grow plants", "plump person", "catch pneumonia", "pointed face", "food poisoning", "make polite conversation", "address someone politely", "green politics", "tackle pollution", "poor little", "pose a problem", "positive effect", "is powered by software", "practise taking a penalty", "predictable outcome", "prehistoric times", "make preparations", "prescribe tablets", "present a case for", "prices rise", "pump prices", "slash prices", "reasonably priced", "pricey restaurant", "prime suspect", "win a prize", "create problems", "have problems", "run into problems", "processed food", "launch a product", "take up a profession", "profits rise", "disagree profoundly", "law prohibits", "propose a theory", "prosecute trespassers", "protect the environment", "smile proudly", "receptacle provided", "publish a story", "pull steadily", "severely punished", "stride purposefully", "put on a production", "quaint old building", "recognise qualifications", "deal with questions", "raise questions", "police quiz", "racked with pain", "battle rages", "controversy rages", "high interest rates", "raucous laughter", "rave review", "ray of sunlight", "swift reaction", "easy read", "ready meal", "have reason to believe", "recent past", "gain recognition", "highly recommended", "make a recording", "make redundant", "make reference to", "refine your search", "refreshing drink", "completely refurbished", "deprived region", "relaxed atmosphere", "release a CD", "relish the thought", "remarkable achievement", "remind someone strongly of", "remix a track", "available to rent", "prompt reply", "gain a reputation", "regulations require", "bitterly resent", "make a reservation", "reserve judgement", "offer resistance", "respectable family", "respond to criticism", "have a rest", "produce results", "take early retirement", "reveal your true character", "book reviewer", "revolting stench", "bring about a revolution", "revolutionise the way", "rewarding job", "seriously rich", "right on time", "if I remember rightly", "give someone a ring", "shot rings out", "spark off riots", "price rises", "rate rises", "standard of living rises", "the sun rises", "take a risk", "rival company", "spending rockets", "tear off roofs", "roundly criticise", "have a row", "play rugby", "rumble of thunder", "spark off rumours", "avenue runs", "colour runs", "rustling sound", "great sadness", "safe journey", "go sailing", "sales figures", "golden sands", "sandy beach", "job satisfaction", "music scene", "fresh scent", "scheduled flight", "change schools", "scratching sound", "search by keyword", "change seats", "secluded beach", "secret of your success", "keep secrets", "well worth seeing", "seek political asylum", "asylum seeker", "seething with anger", "seize control", "selfish streak", "send in an application", "cause a sensation", "trial separation", "serve a sentence of", "training session", "set out an argument", "dramatic setting", "shanty town", "shed some light on", "sheer enjoyment", "face shines", "deeply shocked", "shoot a film", "upmarket shops", "take a shortcut", "broad shoulders", "quick shower", "shut your mouth", "painfully shy", "worried sick", "give a sigh", "sign a treaty", "assess the significance of", "fall silent", "sit an exam", "sticky situation", "large size", "go skateboarding", "go skiing", "skim through a book", "skinny person", "velvety sky", "city skyline", "sleek hair", "sleep rough", "slender waist", "steep slope", "smart hotel", "go smoothly", "have a quick snack", "have a sneaking suspicion", "go snowboarding", "soak up the sunshine", "price soars", "damaged sofa", "attitude softens", "voice softens", "sole survivor", "solitary figure", "go solo", "simple solution", "soothe pain", "spacious living room", "block spam", "career spans", "spare time", "special friend", "rare species", "make a speech", "lonely spot", "sprawling city", "take on staff", "staggering increase", "stand up straight", "set high standards", "come to a standstill", "start up a business", "get started", "issue a statement", "steer the conversation", "bored stiff", "stimulating working environment", "regulations stipulate", "freak storms", "straight nose", "strength of character", "strengthen the impact", "beach stretches", "make great strides", "strum a guitar", "studio flat", "subdued colour", "subscribe to online journals", "pain subsides", "substantiate a claim", "subtle flavour", "research suggests", "reject a suggestion", "suitable accommodation", "carry a suitcase", "supervise work", "in short supply", "supporting evidence", "go surfing", "cry of surprise", "surrounding countryside", "sustain injuries", "swallow your pride", "swell with pride", "walk swiftly", "have sympathy", "play table tennis", "career takes off", "take on work", "be taken ill", "musical talent", "throw a tantrum", "target audience", "target serious crime", "set targets", "raise taxes", "sensitive teeth", "tempers flare", "sense tension", "tentative explanation", "terminally ill", "come to terms with", "act of terrorism", "tertiary education", "snow thaws", "vehicle theft", "painfully thin", "shape our thinking", "dark thoughts", "have second thoughts", "dull thud", "thunderous applause", "high tide", "money is tight", "tinged with gold", "tiring journey", "death toll", "have a sharp tongue", "torrential rain", "go on tour", "tranquil countryside", "power to transform", "bring about a transformation", "tall tree", "significant trend", "pay tribute", "play a trick on", "people trickle", "trivial ailment", "win a trophy", "troubles flare up", "call a truce", "tell the truth", "annual turnover", "watch TV", "star twinkles", "contract typhoid", "blissfully unaware", "unbearable pain", "unbroken sunshine", "degree of uncertainty", "love someone unconditionally", "underlying cause", "unexpected outcome", "unforgettable experience", "ungodly hours", "deeply unhappy", "uninterrupted view", "unique occasion", "universal condemnation", "become unpopular", "unshakeable belief", "unspoilt countryside", "unwanted items", "update regularly", "uphold the law", "upload your files", "embark upon an explanation", "cause an uproar", "turn something upside down", "upturned nose", "urban wasteland", "vaguely remember", "good value", "reach a verdict", "vigorous exercise", "virtuoso performance", "stream of visitors", "visual aids", "vividly remember", "volume of traffic", "smell wafts", "low wage", "desperately want", "do the washing", "waves crash", "do a web search", "weep bitterly", "do weightlifting", "whiff of perfume", "worth your while", "machine whirrs", "whisper softly", "blow the whistle", "wind whistles", "turn white", "wholeheartedly agree", "wholesale condemnation", "capture a wider audience", "stream winds", "window seat", "withdraw from a course", "make a withdrawal", "hasty words", "do wrestling", "wrongly accuse", "youthful appearance"];
+
+// ============================================================
+//  SRS (SM-2)
+// ============================================================
+const SRS_KEY     = 'vocab_srs_v3';
+const MEANING_KEY = 'vocab_meanings_v3';
+
+function loadSRS()     { try { return JSON.parse(localStorage.getItem(SRS_KEY))     || {}; } catch { return {}; } }
+function saveSRS(db)   { localStorage.setItem(SRS_KEY, JSON.stringify(db)); }
+function loadMeanings(){ try { return JSON.parse(localStorage.getItem(MEANING_KEY)) || {}; } catch { return {}; } }
+function saveMeanings(m){ localStorage.setItem(MEANING_KEY, JSON.stringify(m)); }
+
+function getCard(db, id) {
+  if (!db[id]) db[id] = { interval:0, repetitions:0, ef:2.5, due:0, seen:0, correct:0 };
+  return db[id];
+}
+function sm2Update(card, correct) {
+  const q = correct ? 4 : 1;
+  card.seen++; if (correct) card.correct++;
+  if (q < 3) { card.repetitions = 0; card.interval = 1; }
+  else {
+    if (card.repetitions === 0)      card.interval = 1;
+    else if (card.repetitions === 1) card.interval = 6;
+    else card.interval = Math.round(card.interval * card.ef);
+    card.repetitions++;
+  }
+  card.ef = Math.max(1.3, card.ef + 0.1 - (5-q)*(0.08+(5-q)*0.02));
+  card.due = Date.now() + card.interval * 864e5;
+}
+function dueLabel(card) {
+  if (card.interval <= 1) return 'again tomorrow';
+  if (card.interval < 7)  return `again in ${card.interval} days`;
+  if (card.interval < 30) return `again in ${Math.round(card.interval/7)} week(s)`;
+  return `again in ${Math.round(card.interval/30)} month(s)`;
+}
+
+// ============================================================
+//  BUILD QUESTION POOL
+// ============================================================
+const colByFirst={}, colByLast={};
+COL_DATA.forEach(c=>{
+  const w=c.split(' '), f=w[0].toLowerCase(), l=w[w.length-1].toLowerCase();
+  (colByFirst[f]=colByFirst[f]||[]).push(c);
+  (colByLast[l] =colByLast[l] ||[]).push(c);
+});
+
+function makePvQ(pv) {
+  const {verb, particle, distractors} = pv;
+  const opts = shuffle([particle, ...distractors.slice(0,3)]);
+  return {
+    id: `pv:${verb}:${particle}`,
+    type: 'pv',
+    label: `${verb} ${particle}`,   // used as meaning cache key
+    answer: particle,
+    options: opts,
+    verbDisplay: verb,
+  };
+}
+
+function makeColQ(col) {
+  const words = col.split(' ');
+  let blankIdx, answer;
+  if (words.length === 2) { blankIdx = 0; answer = words[0]; }
+  else { blankIdx = words.length-1; answer = words[words.length-1]; }
+
+  const ansLower = answer.toLowerCase();
+  let pool = [];
+  if (blankIdx === 0) {
+    const last = words[words.length-1].toLowerCase();
+    pool = (colByLast[last]||[]).map(c=>c.split(' ')[0]).filter(w=>w.toLowerCase()!==ansLower);
+  } else {
+    const first = words[0].toLowerCase();
+    pool = (colByFirst[first]||[]).map(c=>{const ws=c.split(' ');return ws[ws.length-1];}).filter(w=>w.toLowerCase()!==ansLower);
+  }
+  if (pool.length < 3) {
+    const ex = shuffle(COL_DATA).slice(0,40).map(c=>{const ws=c.split(' ');return blankIdx===0?ws[0]:ws[ws.length-1];}).filter(w=>w.toLowerCase()!==ansLower&&!pool.includes(w));
+    pool = [...pool,...ex];
+  }
+  const distractors = shuffle([...new Set(pool)]).slice(0,3);
+  const opts = shuffle([answer,...distractors]);
+
+  return {
+    id: `col:${col}`,
+    type: 'col',
+    label: col,
+    answer,
+    options: opts,
+    words,
+    blankIdx,
+  };
+}
+
+const ALL_PV_Q  = PV_DATA.map(makePvQ);
+const ALL_COL_Q = COL_DATA.map(makeColQ);
+function getPool(sec) {
+  if (sec==='pv')  return ALL_PV_Q;
+  if (sec==='col') return ALL_COL_Q;
+  return shuffle([...ALL_PV_Q,...ALL_COL_Q]);
+}
+
+// ============================================================
+//  SESSION
+// ============================================================
+const sessions = {};
+
+function buildQueue(sec, n) {
+  const db=loadSRS(), pool=getPool(sec), now=Date.now();
+  const scored = pool.map(q=>{
+    const c=getCard(db,q.id);
+    return {q, overdue:c.due>0&&c.due<=now, isNew:c.seen===0, due:c.due};
+  });
+  scored.sort((a,b)=>{
+    if(a.overdue!==b.overdue) return a.overdue?-1:1;
+    if(a.isNew!==b.isNew)     return a.isNew?-1:1;
+    return a.due-b.due;
+  });
+  return scored.slice(0,n).map(x=>x.q);
+}
+
+// ============================================================
+//  MEANING FETCH  (batch via Anthropic API, cached)
+// ============================================================
+async function fetchMeanings(questions, sec) {
+  // Load pre-generated meanings from JSON file (no API needed)
+  if (!window._allMeanings) {
+    try {
+      const res = await fetch('./meanings.json');
+      window._allMeanings = await res.json();
+    } catch(e) {
+      console.error('Could not load meanings.json', e);
+      window._allMeanings = {};
+    }
+  }
+  const cache = loadMeanings();
+  let updated = false;
+  questions.forEach(q => {
+    if (!cache[q.id] && window._allMeanings[q.id]) {
+      cache[q.id] = window._allMeanings[q.id];
+      updated = true;
+    }
+  });
+  if (updated) saveMeanings(cache);
+}
+
+// ============================================================
+//  BEGIN SESSION
+// ============================================================
+function beginSession(sec) {
+  const n = parseInt(document.getElementById(`${sec}-n`).value);
+  const queue = buildQueue(sec, n);
+  sessions[sec] = { queue, idx:0, correct:0, wrong:0, answered:{} };
+
+  // Reset score display
+  document.getElementById(`${sec}-ok`).textContent = 0;
+  document.getElementById(`${sec}-ng`).textContent = 0;
+  document.getElementById(`${sec}-sc`).textContent = '—';
+
+  // Start immediately - fetch meanings in background
+  showScreen(sec, 'study');
+  showNextCard(sec);
+
+  // Fetch meanings silently in background
+  fetchMeanings(queue, sec).then(() => {
+    // Refresh current card if meaning just arrived
+    const sess = sessions[sec];
+    if (sess && sess.idx < sess.queue.length) {
+      const q = sess.queue[sess.idx];
+      const cache = loadMeanings();
+      const m = cache[q.id];
+      if (m && m.def) {
+        const meaningEl = document.getElementById(`meaning-${sec}-${sess.idx}`);
+        if (meaningEl) {
+          meaningEl.outerHTML = `<div class="meaning-pre" id="meaning-${sec}-${sess.idx}"><div class="m-def">📖 ${m.def}</div></div>`;
+        }
+      }
+    }
+  });
+}
+
+// ============================================================
+//  RENDER CARD
+// ============================================================
+function showNextCard(sec) {
+  const sess = sessions[sec];
+  const area = document.getElementById(`${sec}-card-area`);
+  if (sess.idx >= sess.queue.length) { finishSession(sec); return; }
+
+  const pct = sess.idx / sess.queue.length * 100;
+  document.getElementById(`${sec}-prog`).style.width = pct + '%';
+  document.getElementById(`${sec}-prog-lbl`).textContent = `${sess.idx}/${sess.queue.length}`;
+
+  const q = sess.queue[sess.idx];
+  const blankId = `blank-${sec}-${sess.idx}`;
+  const cache = loadMeanings();
+  const m = cache[q.id] || {};
+
+  // Meaning shown before answer (definition only, no example yet)
+  const meaningHtml = m.def
+    ? `<div class="meaning-pre" id="meaning-${sec}-${sess.idx}"><div class="m-def">📖 ${m.def}</div></div>`
+    : `<div class="meaning-pre" id="meaning-${sec}-${sess.idx}"><div class="meaning-loading">⏳ Loading meaning…</div></div>`;
+
+  // Sentence stem
+  let stemHtml = '';
+  if (q.type === 'pv') {
+    stemHtml = `<span class="verb">${q.verbDisplay}</span> <span class="blank-slot" id="${blankId}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`;
+  } else {
+    stemHtml = q.words.map((w,i) =>
+      i === q.blankIdx
+        ? `<span class="blank-slot" id="${blankId}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`
+        : `<strong>${w}</strong>`
+    ).join(' ');
+  }
+
+  const optsHtml = shuffle([...q.options]).map(o =>
+    `<button class="opt" onclick="answer('${sec}',${sess.idx},'${o.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',this)">${o}</button>`
+  ).join('');
+
+  area.innerHTML = `
+    <div class="q-card" id="card-${sec}-${sess.idx}">
+      <span class="type-badge ${q.type==='pv'?'badge-pv':'badge-col'}">${q.type==='pv'?'Phrasal Verb':'Collocation'}</span>
+      ${meaningHtml}
+      <div class="q-stem">${stemHtml}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback" id="fb-${sec}-${sess.idx}"></div>
+      <div class="example-box" id="ex-${sec}-${sess.idx}"></div>
+      <div class="srs-pill" id="srs-${sec}-${sess.idx}"></div>
+      <button class="next-btn" id="next-${sec}-${sess.idx}" onclick="nextCard('${sec}',${sess.idx})">Next →</button>
+    </div>`;
+
+  // Store answer on card element
+  document.getElementById(`card-${sec}-${sess.idx}`).dataset.answer = q.answer;
+}
+
+// ============================================================
+//  ANSWER
+// ============================================================
+function answer(sec, idx, chosen, btn) {
+  const sess = sessions[sec];
+  if (sess.answered[idx]) return;
+  sess.answered[idx] = true;
+
+  const q = sess.queue[idx];
+  const correct = chosen.toLowerCase() === q.answer.toLowerCase();
+  if (correct) sess.correct++; else sess.wrong++;
+
+  // SRS update
+  const db = loadSRS(), card = getCard(db, q.id);
+  sm2Update(card, correct);
+  saveSRS(db);
+  recordAnswer(q.type, correct);
+
+  // Style buttons
+  document.querySelectorAll(`#card-${sec}-${idx} .opt`).forEach(b => {
+    b.disabled = true;
+    if (b.textContent.toLowerCase() === q.answer.toLowerCase()) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+
+  // Reveal blank
+  const blank = document.getElementById(`blank-${sec}-${idx}`);
+  if (blank) { blank.textContent = q.answer; blank.classList.add(correct?'show-ok':'show-ng'); }
+
+  // Feedback
+  const fb = document.getElementById(`fb-${sec}-${idx}`);
+  fb.textContent = correct ? '✓ Correct!' : `✗ "${q.answer}"`;
+  fb.className = `feedback ${correct?'ok':'ng'}`;
+
+  // Show example sentence after answering
+  const cache = loadMeanings();
+  const m = cache[q.id] || {};
+  if (m.ex) {
+    const exEl = document.getElementById(`ex-${sec}-${idx}`);
+    // Bold the expression in example
+    const exHtml = m.ex.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    exEl.innerHTML = `💬 ${exHtml}`;
+    exEl.classList.add('show');
+  }
+
+  // SRS pill
+  const pill = document.getElementById(`srs-${sec}-${idx}`);
+  pill.textContent = `📅 ${dueLabel(card)}`;
+  pill.classList.add('visible');
+
+  // Score
+  const total = sess.correct + sess.wrong;
+  document.getElementById(`${sec}-ok`).textContent = sess.correct;
+  document.getElementById(`${sec}-ng`).textContent = sess.wrong;
+  document.getElementById(`${sec}-sc`).textContent = Math.round(sess.correct/total*100)+'%';
+
+  document.getElementById(`next-${sec}-${idx}`).classList.add('visible');
+}
+
+function nextCard(sec, idx) { sessions[sec].idx++; showNextCard(sec); }
+
+// ============================================================
+//  FINISH
+// ============================================================
+function finishSession(sec) {
+  showScreen(sec, 'finish');
+  const sess = sessions[sec];
+  const total = sess.correct + sess.wrong;
+  const pct = total > 0 ? Math.round(sess.correct/total*100) : 0;
+  document.getElementById(`${sec}-finish-msg`).textContent =
+    `You answered ${total} questions with ${pct}% accuracy. Progress saved!`;
+  document.getElementById(`${sec}-finish-stats`).innerHTML = `
+    <div class="stat-box"><div class="sn">${total}</div><div class="sl">Answered</div></div>
+    <div class="stat-box"><div class="sn" style="color:var(--green)">${sess.correct}</div><div class="sl">Correct</div></div>
+    <div class="stat-box"><div class="sn" style="color:var(--red)">${sess.wrong}</div><div class="sl">Wrong</div></div>
+    <div class="stat-box"><div class="sn" style="color:var(--blue)">${pct}%</div><div class="sl">Score</div></div>`;
+}
+
+// ============================================================
+//  START SCREEN
+// ============================================================
+function renderStartScreen(sec) {
+  const db=loadSRS(), pool=getPool(sec), now=Date.now();
+  let seen=0, correct=0, due=0, newC=0;
+  pool.forEach(q=>{
+    const c=getCard(db,q.id);
+    if(c.seen>0){seen++;correct+=c.correct;}
+    if(c.seen===0) newC++;
+    if(c.due>0&&c.due<=now) due++;
+  });
+  const acc = seen>0 ? Math.round(correct/seen*100) : 0;
+  document.getElementById(`${sec}-start-desc`).textContent =
+    seen===0 ? `${pool.length} cards ready. Meanings fetched automatically on start.`
+             : `${due} card${due!==1?'s':''} due for review, ${newC} new.`;
+  document.getElementById(`${sec}-stats`).innerHTML = `
+    <div class="stat-box"><div class="sn">${pool.length}</div><div class="sl">Total Cards</div></div>
+    <div class="stat-box"><div class="sn">${seen}</div><div class="sl">Studied</div></div>
+    <div class="stat-box"><div class="sn" style="color:var(--gold)">${due}</div><div class="sl">Due Today</div></div>
+    <div class="stat-box"><div class="sn" style="color:var(--green)">${acc}%</div><div class="sl">Accuracy</div></div>`;
+}
+
+function resetSRS(sec) {
+  if (!confirm('Reset all SRS progress for this section?')) return;
+  const db=loadSRS(), pool=getPool(sec);
+  pool.forEach(q=>{ delete db[q.id]; });
+  saveSRS(db);
+  renderStartScreen(sec);
+  showScreen(sec,'start');
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function showScreen(sec, name) {
+  ['start','loading','study','finish'].forEach(s=>
+    document.getElementById(`${sec}-${s}`).classList.toggle('active', s===name));
+}
+function switchTab(sec, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`sec-${sec}`).classList.add('active');
+  btn.classList.add('active');
+  if (sec === 'stats') renderStats();
+}
+
+// ============================================================
+//  DAILY STATS
+// ============================================================
+function todayKey() {
+  const d = new Date();
+  return `stats-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadDailyStats() {
+  try {
+    const raw = localStorage.getItem(todayKey());
+    return raw ? JSON.parse(raw) : { total:0, correct:0, wrong:0, pv:0, col:0, streak:0, bestStreak:0, curStreak:0 };
+  } catch(e) { return { total:0, correct:0, wrong:0, pv:0, col:0, streak:0, bestStreak:0, curStreak:0 }; }
+}
+
+function saveDailyStats(s) {
+  localStorage.setItem(todayKey(), JSON.stringify(s));
+}
+
+function recordAnswer(type, correct) {
+  const s = loadDailyStats();
+  s.total++;
+  if (correct) {
+    s.correct++;
+    s.curStreak = (s.curStreak || 0) + 1;
+    s.bestStreak = Math.max(s.bestStreak || 0, s.curStreak);
+  } else {
+    s.wrong++;
+    s.curStreak = 0;
+  }
+  if (type === 'pv') s.pv++;
+  else if (type === 'col') s.col++;
+  saveDailyStats(s);
+}
+
+function loadHistory() {
+  const result = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `stats-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const raw = localStorage.getItem(key);
+    const data = raw ? JSON.parse(raw) : null;
+    result.push({
+      date: d,
+      total: data ? data.total : 0,
+      correct: data ? data.correct : 0,
+    });
+  }
+  return result;
+}
+
+function renderStats() {
+  const s = loadDailyStats();
+  const today = new Date();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // Date label
+  document.getElementById('stats-date').textContent =
+    `${days[today.getDay()]}, ${months[today.getMonth()]} ${today.getDate()}`;
+
+  // Ring (accuracy)
+  const pct = s.total > 0 ? Math.round(s.correct / s.total * 100) : null;
+  document.getElementById('stats-pct').textContent = pct !== null ? `${pct}%` : '—';
+
+  const arc = document.getElementById('stats-ring-arc');
+  const circumference = 2 * Math.PI * 50; // r=50
+  if (pct !== null) {
+    const offset = circumference - (pct / 100) * circumference;
+    arc.style.strokeDasharray = `${circumference}`;
+    arc.style.strokeDashoffset = `${offset}`;
+    arc.style.stroke = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--blue)' : 'var(--accent)';
+  } else {
+    arc.style.strokeDasharray = '0';
+    arc.style.strokeDashoffset = `${circumference}`;
+  }
+
+  // Number boxes
+  document.getElementById('stats-total').textContent = s.total;
+  document.getElementById('stats-correct').textContent = s.correct;
+  document.getElementById('stats-wrong').textContent = s.wrong;
+  document.getElementById('stats-streak').textContent = s.bestStreak || 0;
+
+  // Category bars
+  const maxCat = Math.max(s.pv || 0, s.col || 0, 1);
+  document.getElementById('stats-bar-pv').style.width = `${((s.pv||0)/maxCat*100)}%`;
+  document.getElementById('stats-bar-col').style.width = `${((s.col||0)/maxCat*100)}%`;
+  document.getElementById('stats-count-pv').textContent = s.pv || 0;
+  document.getElementById('stats-count-col').textContent = s.col || 0;
+
+  // 7-day history chart
+  const history = loadHistory();
+  const maxTotal = Math.max(...history.map(h => h.total), 1);
+  const chartEl = document.getElementById('stats-history-chart');
+  const dayLabels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  chartEl.innerHTML = history.map(h => {
+    const barH = Math.round((h.total / maxTotal) * 100);
+    const correctH = h.total > 0 ? Math.round((h.correct / h.total) * barH) : 0;
+    const isToday = h.date.toDateString() === today.toDateString();
+    return `<div class="hist-col${isToday ? ' today' : ''}">
+      <div class="hist-bar-wrap">
+        <div class="hist-bar" style="height:${barH}%">
+          <div class="hist-bar-correct" style="height:${h.total > 0 ? Math.round(h.correct/h.total*100) : 0}%"></div>
+        </div>
+      </div>
+      <div class="hist-label">${dayLabels[h.date.getDay()]}</div>
+      ${isToday ? '<div class="hist-dot"></div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+['pv','col','mix'].forEach(renderStartScreen);
+</script>
+</body>
+</html>
