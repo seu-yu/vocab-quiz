@@ -1920,6 +1920,15 @@ function copyShareText() {
 }
 
   ['pv','col','mix'].forEach(renderStartScreen);
+
+  // onclick から呼ばれる関数をグローバルに公開
+  window.switchTab      = switchTab;
+  window.beginSession   = beginSession;
+  window.answer         = answer;
+  window.nextCard       = nextCard;
+  window.resetSRS       = resetSRS;
+  window.shareToX       = shareToX;
+  window.copyShareText  = copyShareText;
 } // end initApp
 
 loadAllData();
